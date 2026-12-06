@@ -1,6 +1,7 @@
 import Erdos789.UpperBound
 import Erdos789.KorskyLowerBound
 import Erdos789.ExchangeBarriers
+import Erdos789.TorusArc
 
 #print axioms Erdos789.card_sq_le_six_mul_of_subset_Icc
 #print axioms Erdos789.subsetSumThreshold_sq_le
@@ -15,3 +16,4 @@ import Erdos789.ExchangeBarriers
 #print axioms Erdos789.totalHittingBurden_topBlock_ge
 #print axioms Erdos789.isMaxAdmissible_parityD
 #print axioms Erdos789.card_singleExchangeSet_parityD
+#print axioms Erdos789.torus_arc_isAdmissible
