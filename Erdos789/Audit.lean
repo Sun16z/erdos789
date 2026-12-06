@@ -16,4 +16,5 @@ import Erdos789.TorusArc
 #print axioms Erdos789.totalHittingBurden_topBlock_ge
 #print axioms Erdos789.isMaxAdmissible_parityD
 #print axioms Erdos789.card_singleExchangeSet_parityD
+#print axioms Erdos789.torus_arc_beta_isAdmissible
 #print axioms Erdos789.torus_arc_isAdmissible
