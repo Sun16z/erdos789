@@ -29,7 +29,13 @@
    - `erdos_789.variants.isBigO_sq`：完全對齊DeepMind規格的`IsBigO`定理；同步打包於`pr_isBigO_sq/789_isBigO_sq_patch.lean`。
 2. **`Erdos789/KorskyLowerBound.lean`（移植自`mo271@57a0dc60`共用定義整合基準）**：
    - 單模組編譯`4.3s`通過，整合`sqrt_loglog_div_log_isBigO`、`cube_root_linearithmic_isBigO`、`isBigO_cube_root_linearithmic`、`cube_root_linearithmic`。
-3. **`Erdos789/Audit.lean`**：對上下界共8個主定理獨立執行`#print axioms`，全數僅依賴`[propext, Classical.choice, Quot.sound]`。
+3. **`Erdos789/ExchangeBarriers.lean`（原創形式化，0錯誤、0警告，1.6s單模組編譯）**：
+   - `topBlock_hittingNumber_gt`與`totalHittingBurden_topBlock_ge`：形式化區間頂塊擊中數尾界與$24\sum_{x=1}^{q^2-q}(\tau_{D_q}(x)-1)\ge d^3-3d^2+2d$（否證$\mathcal T(P,D)\le d^2$）。
+   - `isMaxAdmissible_parityD`與`card_singleExchangeSet_parityD`：零外部定理形式化全域最大集$D=\text{insert }1\ (\text{evenC }q)$的$|X_1|\ge\lfloor q^2/200\rfloor-1=\Omega(d^2)$（否證$|X_u|=O(d)$）。
+4. **`Erdos789/TorusArc.lean`（原創形式化，0錯誤、0警告，2.9s單模組編譯）**：
+   - `torus_arc_beta_isAdmissible`（引理T0'）：對任意$0<\beta\le 1/k$，雙參數開弧$I_{k,\beta}=(\frac{k-1}{k}\beta,\beta)$提取出的子集皆為容許集。
+   - `torus_arc_isAdmissible`（引理T0）：固定端點$I_k=(\frac{k-1}{k^2},\frac{1}{k})$的推論。
+5. **`Erdos789/Audit.lean`**：對全專案4個模組共15個主定理獨立執行`#print axioms`，全數僅依賴`[propext, Classical.choice, Quot.sound]`。
 
 ---
 
@@ -84,8 +90,43 @@ $$\frac{m}{4k}\sum_{k<p\le X}\frac{\log p}{p}\le \underbrace{\frac{1}{m}\sum_{a\
 
 ---
 
-## 5. 當前主戰場核心目標
+## 5. 連續環面開弧（T0'）、正定傅立葉對偶（T2）與Bombieri與Vaaler分析
 
-既然「逐$u$線性界$|X_u|=O(d)$」與「加權總負擔$\mathcal T\le d^2$」皆已否證，剩餘兩條真正等價於主猜想的核心目標為：
-1. **低擊中聯集界**：$U(P,D):=\left|\bigcup_{u\in D}X_u\right|\le C d^2$。
-2. **高擊中不加權界**：$H_2(P,D):=\#\{x\in P\setminus D:\tau_D(x)\ge 2\}\le C d^2$。
+### A. 雙參數開弧引理T0'與質數日蝕盲區修正（已形式化於`Erdos789/TorusArc.lean`）
+- **固定端點$I_k$的質數日蝕盲區（已證明）**：對質數$p=mk+r$（$1\le m<k,\ 0\le r<k$），存在整數$t$滿足$\frac{k-1}{k^2}<\frac{t}{p}\le\frac{1}{k}$若且唯若$r\le m$（此時$t=m$）。特別是在黃金區間$p\in(k+1,2k)$（$m=1,r\ge 2$）內，100%的質數完全落空於$I_k$之外。
+- **零成本升級為$I_{k,\beta}$（已證明並形式化）**：定義雙參數開弧$I_{k,\beta}:=(\frac{k-1}{k}\beta,\beta)$（$0<\beta\le\frac{1}{k}$）。其無捲繞條件（$k\beta\le 1$）與異長分離不等式（$(|T|-1)\beta\le|T|\frac{k-1}{k}\beta$）與T0證明逐行同構；取$\beta=1/p$即可在同一個$k$下解鎖所有質數$p\ge k$的$t=1$目標類。
+- **連續環面與混合估值毒化集基準（實測驗證）**：
+  - `scripts/redteam_torus_T1.py`模擬退火搜尋下界：$n=25$得$\min T=5$（$1.000\sqrt{n}$），$n=36$得$6$（$1.000\sqrt{n}$），$n=49$得$8$（$1.143\sqrt{n}$）。
+  - 混合估值毒化集（指數底層加均勻頂層）可把無高度有理共振梳壓回$(n\log n)^{1/3}$；在連續雙參數$I_{k,\beta}$測試中（`test_hybrid_continuum_Tbeta.py`），$n=36(k=6)$得`MaxPeel=6, raw=8`（$\beta=1/6$），$n=49(k=7)$得`MaxPeel=7, raw=12`（$\beta=1/7$），$n=64(k=8)$得`MaxPeel=8, raw=10`（$\beta=1/8$）。
+
+### B. 正定傅立葉對偶T2套用於Korsky壓縮像$b(A_0)$的算術牆（`scripts/test_T2_on_korsky_compressed.py`）
+將T2框架直接作用在Korsky高度壓縮像$b(A_0)$（$\log|b_a|\le 2k\log k$，目標突破$\Lambda=m/k^2=\frac{\log k}{\log\log k}$）時，多質數CRT梳與有限階Toeplitz對偶矩陣雙雙撞牆：
+
+1. **多質數CRT共振梳$W_{\mathcal{S},\mathbf{0}}(\theta)$的擊中質數密度瓶頸（已證明＋實測驗證）**：
+   - 對任意$0<\beta\le 1/k$，小於等於$P$且存在整數$t$滿足$\frac{t}{p}\in I_{k,\beta}$的擊中質數個數約為$\frac{\beta P^2}{2k\log P}$，在$\beta=1/k$達最大值$\frac{P^2}{2k^2\log P}$。
+   - 湊足$s=\Lambda$個擊中質數迫使$p_s\approx k\sqrt{2\Lambda\log k}$，期望擊中數為
+     $$\mathbb{E}[\text{hits}]\approx\frac{1}{e}\frac{\Lambda k^2}{k\sqrt{2\Lambda\log k}}=\frac{k}{e}\sqrt{\frac{\Lambda}{2\log k}}.$$
+     要達$\mathbb{E}[\text{hits}]\ge k$需要$\Lambda\gtrsim\log k$，比Korsky既有界$\Lambda\lesssim\frac{\log k}{\log\log k}$弱上一個$\log\log k$因子。
+   - 在$\Lambda=\frac{\log k}{\log\log k}$下的精確數值複驗：
+     - $k=50,\ \Lambda=2.87,\ s=3$：$p_s=251$（$p_s/\text{pred}=1.060$），$\mathbb{E}[\text{hits}]/k=0.363$
+     - $k=100,\ \Lambda=3.02,\ s=4$：$p_s=601$（$p_s/\text{pred}=1.140$），$\mathbb{E}[\text{hits}]/k=0.448$
+     - $k=200,\ \Lambda=3.18,\ s=4$：$p_s=1601$（$p_s/\text{pred}=1.380$），$\mathbb{E}[\text{hits}]/k=0.329$
+     - $k=500,\ \Lambda=3.40,\ s=4$：$p_s=4001$（$p_s/\text{pred}=1.231$），$\mathbb{E}[\text{hits}]/k=0.232$
+     - $k=1000,\ \Lambda=3.57,\ s=4$：$p_s=5003$（$p_s/\text{pred}=0.712$），$\mathbb{E}[\text{hits}]/k=0.340$
+
+2. **有限階Toeplitz對偶矩陣$T_D(F)$的解析度牆（實測驗證）**：
+   - 在$A=\{1,\dots,16\},k=4$（精確上確界為$4$）上，帳篷核$\psi$對應的$\lambda_{\max}(T_D(F))$隨階數$D$收斂極慢：$D=16$得`0.8885`，$D=32$得`1.0781`，$D=64$得`1.3191`，$D=128$得`1.6024`。
+   - 原因在於解析寬度$1/k^2$的尖峰需要三角次數$D\gg k^2\max|b_a|$；在$\max|b_a|\sim k^{2k}$的Korsky壓縮像上，$D$必為$k$的指數級，無法直接作為有效下界。
+
+### C. Bombieri與Vaaler逐次極小值剝離與多重表示差向量分析
+- **§3.2誘餌座標反例的復活條件**：原`test_siegel_coverage_redteam.py`僅取單一短核向量，才會被$D=D_{\text{rigid}}\sqcup D_{\text{free}}$的誘餌座標鎖死；改用Bombieri與Vaaler逐次極小值剝離後可繞過單一短核陷阱。
+- **多重表示差向量的高度極限定位**：若利用同一外部點的多重表示差向量$\eta_a^{(1)}-\eta_a^{(2)}\in\{-2,\dots,2\}^D$（將矩陣元素上界由$k$壓到$2$），純粹代入Hadamard或Cramer界仍得$(2\sqrt{k})^k\approx k^{k/2}$，僅把對數高度從$2k\log k$降至約$\frac{1}{2}k\log k$（常數倍改進）。若要突破$o(k\log k)$以消除$\log k$因子，必須同時存在稀疏支撐或實質秩坍塌。
+
+---
+
+## 6. 當前主戰場核心目標與剩餘槓桿
+
+既然「逐$u$線性界$|X_u|=O(d)$」、「加權總負擔$\mathcal T\le d^2$」與「Korsky壓縮像上的有理CRT梳T2」皆已確認遭遇結構牆，剩餘真正可攻的核心方向為：
+1. **組合交換路線**：低擊中聯集界$U(P,D):=\left|\bigcup_{u\in D}X_u\right|\le C d^2$，以及高擊中不加權界$H_2(P,D):=\#\{x\in P\setminus D:\tau_D(x)\ge 2\}\le C d^2$。
+2. **調和分析路線**：脫離小分母有理CRT梳，在連續環面$\mathbb{R}/\mathbb{Z}$上構造無理或非均勻相位平均測度。
+3. **高度壓縮路線**：檢驗多重表示差向量$\eta_a^{(1)}-\eta_a^{(2)}$結合稀疏支撐在真實極值實例中能否把壓縮對數高度壓破$o(k\log k)$。
