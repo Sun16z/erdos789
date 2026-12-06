@@ -1,5 +1,6 @@
 import Erdos789.UpperBound
 import Erdos789.KorskyLowerBound
+import Erdos789.ExchangeBarriers
 
 #print axioms Erdos789.card_sq_le_six_mul_of_subset_Icc
 #print axioms Erdos789.subsetSumThreshold_sq_le
@@ -9,3 +10,8 @@ import Erdos789.KorskyLowerBound
 #print axioms Erdos789.erdos_789.variants.cube_root_linearithmic_isBigO
 #print axioms Erdos789.erdos_789.variants.isBigO_cube_root_linearithmic
 #print axioms Erdos789.erdos_789.variants.cube_root_linearithmic
+#print axioms Erdos789.isAdmissible_topBlock
+#print axioms Erdos789.topBlock_hittingNumber_gt
+#print axioms Erdos789.totalHittingBurden_topBlock_ge
+#print axioms Erdos789.isMaxAdmissible_parityD
+#print axioms Erdos789.card_singleExchangeSet_parityD
