@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml v0.4 for Sun16z/erdos789 (Straus upper bound for Erdős Problem #789)
+version: "v0.4"
+
+project:
+  name: "Straus Upper Bound for Erdős Problem #789"
+  description: >-
+    Lean 4 formalization of Straus's upper bound h(n) = O(sqrt(n)) for Erdős Problem #789
+    (erdos_789.variants.isBigO_sq in FormalConjectures/ErdosProblems/789.lean), proving the
+    explicit finite-n inequality h(n)^2 <= 6n for all natural numbers n via an explicit
+    monotone chain of distinct r-element subset sums per layer and pairwise layer disjointness.
+  authors:
+    - "Justin Hsieh"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Justin Hsieh"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.NT"
+  msc2020:
+    - "05D10"
+    - "11B75"
+
+sources:
+  - title: "On a problem in combinatorial number theory"
+    authors:
+      - "E. G. Straus"
+    type: "article"
+    relationship: "formalizes"
+    year: 1966
+    note: "J. Math. Sci. (1966), 77-80; proves h(n) << sqrt(n)."
+  - title: "Erdős Problem #789"
+    type: "website"
+    relationship: "background"
+    url: "https://www.erdosproblems.com/789"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures"
+    relationship: "builds-on"
+    note: "Matches IsSubsetSumSeparatingCard, subsetSumThreshold, and erdos_789.variants.isBigO_sq in FormalConjectures/ErdosProblems/789.lean."
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "interactive"
+      models:
+        - "Gemini"
+      tool_setup: >-
+        Human-directed Lean 4 formalization assisted by Gemini with Lean 4 compiler
+        and #print axioms verification.
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: >-
+    None for the compared declarations: IsSubsetSumSeparatingCard, subsetSumThreshold,
+    and erdos_789.variants.isBigO_sq match FormalConjectures/ErdosProblems/789.lean verbatim.
+
+review:
+  status: "self-assessed"
+  notes: >-
+    Verified on leanprover/lean4:v4.37.0-rc1 with 0 sorry, 0 admit, 0 native_decide, and
+    #print axioms checks in Erdos789/Audit.lean. Statement match independently confirmed on
+    inspection in google-deepmind/formal-conjectures#9357.

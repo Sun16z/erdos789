@@ -1,4 +1,6 @@
-import Erdos789.UpperBound
-import Erdos789.KorskyLowerBound
-import Erdos789.ExchangeBarriers
-import Erdos789.TorusArc
+module
+
+public import Erdos789.UpperBound
+public import Erdos789.KorskyLowerBound
+public import Erdos789.ExchangeBarriers
+public import Erdos789.TorusArc
