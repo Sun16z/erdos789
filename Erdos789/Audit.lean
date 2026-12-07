@@ -25,3 +25,5 @@ public import Erdos789.ChannelBarriers
 #print axioms Erdos789.card_singleExchangeSet_geomCore_le
 #print axioms Erdos789.binaryCore_prefix_admissible_bound
 #print axioms Erdos789.binaryCore_prefix_clog_bound
+#print axioms Erdos789.lowBitResidue_singleExchange_card_le
+#print axioms Erdos789.shiftedTwoScale_mc_cover_ge_half
