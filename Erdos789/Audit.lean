@@ -27,3 +27,4 @@ public import Erdos789.ChannelBarriers
 #print axioms Erdos789.binaryCore_prefix_clog_bound
 #print axioms Erdos789.lowBitResidue_singleExchange_card_le
 #print axioms Erdos789.shiftedTwoScale_mc_cover_ge_half
+#print axioms Erdos789.binaryCore_hittingNumber_le_one

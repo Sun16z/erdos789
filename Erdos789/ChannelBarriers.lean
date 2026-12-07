@@ -1673,4 +1673,278 @@ theorem shiftedTwoScale_mc_cover_ge_half {P A B : Finset ℤ} {M : ℤ}
   · exact ⟨aNeg, show #X₁ ≤ 2 * #(X₁ ∩ VNeg) by omega⟩
   · exact ⟨aPos, show #X₁ ≤ 2 * #(X₁ ∩ VPos) by omega⟩
 
+/-! ### Part 6: Binary Core Has Empty High-Hitting Set (`H₂ ≡ 0`, `τ_{binaryD m}(x) ≤ 1`) -/
+
+/-- Binary representation uniqueness on finite sets of natural exponents:
+if `∑ i ∈ I, (2 : ℤ) ^ i = ∑ j ∈ J, (2 : ℤ) ^ j`, then `I = J`. -/
+private lemma pow_two_sum_eq_imp_eq {I J : Finset ℕ}
+    (hsum : ∑ i ∈ I, (2 : ℤ) ^ i = ∑ j ∈ J, (2 : ℤ) ^ j) : I = J := by
+  classical
+  by_contra hne
+  have hsym_ne : (symmDiff I J).Nonempty :=
+    Finset.ne_empty_iff_nonempty.mp fun hemp ↦ hne (symmDiff_eq_bot.mp hemp)
+  set imax := (symmDiff I J).max' hsym_ne
+  have himax_mem := Finset.max'_mem (symmDiff I J) hsym_ne
+  have hcontra : ∀ A B : Finset ℕ, ∑ i ∈ A, (2 : ℤ) ^ i = ∑ j ∈ B, (2 : ℤ) ^ j →
+      imax ∈ A → imax ∉ B → (∀ i, imax < i → (i ∈ A ↔ i ∈ B)) → False := by
+    intro A B hAB hAmax hBmax hagree
+    set A_top := A.filter (fun i ↦ imax < i)
+    set B_top := B.filter (fun i ↦ imax < i)
+    have htop_eq : A_top = B_top := by
+      ext i
+      simp only [A_top, B_top, Finset.mem_filter]
+      exact ⟨fun ⟨hi, hlt⟩ ↦ ⟨(hagree i hlt).mp hi, hlt⟩,
+             fun ⟨hi, hlt⟩ ↦ ⟨(hagree i hlt).mpr hi, hlt⟩⟩
+    have hA_split : ∑ i ∈ A \ A_top, (2 : ℤ) ^ i + ∑ i ∈ A_top, (2 : ℤ) ^ i = ∑ i ∈ A, (2 : ℤ) ^ i := by
+      have h1 := Finset.sum_union (f := fun i ↦ (2 : ℤ) ^ i) (Finset.disjoint_sdiff_inter A A_top)
+      rw [Finset.sdiff_union_inter, Finset.inter_eq_right.mpr (Finset.filter_subset _ A)] at h1
+      exact h1.symm
+    have hB_split : ∑ j ∈ B \ B_top, (2 : ℤ) ^ j + ∑ j ∈ B_top, (2 : ℤ) ^ j = ∑ j ∈ B, (2 : ℤ) ^ j := by
+      have h1 := Finset.sum_union (f := fun j ↦ (2 : ℤ) ^ j) (Finset.disjoint_sdiff_inter B B_top)
+      rw [Finset.sdiff_union_inter, Finset.inter_eq_right.mpr (Finset.filter_subset _ B)] at h1
+      exact h1.symm
+    have hrest_eq : ∑ i ∈ A \ A_top, (2 : ℤ) ^ i = ∑ j ∈ B \ B_top, (2 : ℤ) ^ j := by
+      have hts : ∑ i ∈ A_top, (2 : ℤ) ^ i = ∑ j ∈ B_top, (2 : ℤ) ^ j := by rw [htop_eq]
+      linarith
+    have hlhs : (2 : ℤ) ^ imax ≤ ∑ i ∈ A \ A_top, (2 : ℤ) ^ i := by
+      have hmem : imax ∈ A \ A_top := by
+        rw [Finset.mem_sdiff, Finset.mem_filter]
+        exact ⟨hAmax, fun h ↦ by omega⟩
+      exact Finset.single_le_sum (f := fun i ↦ (2 : ℤ) ^ i) (fun _ _ ↦ by positivity) hmem
+    have hBsub : B \ B_top ⊆ Finset.range imax := by
+      intro j hj
+      rw [Finset.mem_sdiff, Finset.mem_filter] at hj
+      rw [Finset.mem_range]
+      by_contra hge
+      push Not at hge
+      rcases eq_or_lt_of_le hge with rfl | hgt
+      · exact hBmax hj.1
+      · exact hj.2 ⟨hj.1, hgt⟩
+    have hrhs : ∑ j ∈ B \ B_top, (2 : ℤ) ^ j ≤ (2 : ℤ) ^ imax - 1 := by
+      calc
+        ∑ j ∈ B \ B_top, (2 : ℤ) ^ j ≤ ∑ j ∈ Finset.range imax, (2 : ℤ) ^ j :=
+          Finset.sum_le_sum_of_subset_of_nonneg hBsub fun _ _ _ ↦ by positivity
+        _ = (2 : ℤ) ^ imax - 1 := sum_pow_two_lt imax
+    linarith
+  have hagree : ∀ i, imax < i → (i ∈ I ↔ i ∈ J) := by
+    intro i hlt
+    have hnot : i ∉ symmDiff I J := fun h ↦ by
+      have := Finset.le_max' (symmDiff I J) i h
+      omega
+    rw [Finset.mem_symmDiff] at hnot
+    push Not at hnot
+    exact ⟨hnot.1, hnot.2⟩
+  rcases Finset.mem_symmDiff.mp himax_mem with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact hcontra I J hsum h1 h2 hagree
+  · exact hcontra J I hsum.symm h1 h2 (fun i hlt ↦ (hagree i hlt).symm)
+
+/-- For any positive integer `x` with 2-adic valuation `k` (`2^k ∣ x` and `2^(k+1) ∤ x`),
+`insert x ((binaryD m).erase (2^k))` is strictly admissible (in fact, subset sums are unique). -/
+private lemma isAdmissible_insert_binaryD_erase {m k : ℕ} {x : ℤ}
+    (hx : 0 < x) (hdvd : (2 : ℤ) ^ k ∣ x) (hndvd : ¬ ((2 : ℤ) ^ (k + 1) ∣ x)) :
+    IsAdmissible (insert x ((binaryD m).erase ((2 : ℤ) ^ k))) := by
+  classical
+  set B_lo := (Finset.range (min k (m + 1))).image (fun i ↦ (2 : ℤ) ^ i)
+  set B_hi := (Finset.Icc (k + 1) m).image (fun i ↦ (2 : ℤ) ^ i)
+  have hpow_inj : Function.Injective (fun i : ℕ ↦ (2 : ℤ) ^ i) := fun a b h ↦ by
+    dsimp only at h
+    have h' : (2 : ℕ) ^ a = (2 : ℕ) ^ b := by exact_mod_cast h
+    exact Nat.pow_right_injective (by norm_num : 2 ≤ 2) h'
+  have hB_decomp : ∀ z ∈ insert x ((binaryD m).erase ((2 : ℤ) ^ k)),
+      z ∈ B_lo ∨ z = x ∨ z ∈ B_hi := by
+    intro z hz
+    rcases Finset.mem_insert.mp hz with rfl | hz_er
+    · exact Or.inr (Or.inl rfl)
+    · have hne : z ≠ (2 : ℤ) ^ k := Finset.ne_of_mem_erase hz_er
+      rcases Finset.mem_image.mp (Finset.mem_of_mem_erase hz_er) with ⟨i, hi, rfl⟩
+      rw [Finset.mem_range] at hi
+      have hik : i ≠ k := fun h ↦ hne (by rw [h])
+      rcases lt_or_gt_of_ne hik with hlt | hgt
+      · exact Or.inl (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr (by omega), rfl⟩)
+      · exact Or.inr (Or.inr (Finset.mem_image.mpr ⟨i, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, rfl⟩))
+  intro T hT S hS _ _ hsum
+  have hdvd_not_lo : ∀ z ∈ insert x ((binaryD m).erase ((2 : ℤ) ^ k)),
+      z ∉ B_lo → (2 : ℤ) ^ k ∣ z := by
+    intro z hz hnot
+    rcases hB_decomp z hz with hlo | rfl | hhi
+    · exact absurd hlo hnot
+    · exact hdvd
+    · rcases Finset.mem_image.mp hhi with ⟨i, hi, rfl⟩
+      rw [Finset.mem_Icc] at hi
+      exact pow_dvd_pow (2 : ℤ) (by omega)
+  have hlo_mod : (2 : ℤ) ^ k ∣ ∑ a ∈ T ∩ B_lo, a - ∑ b ∈ S ∩ B_lo, b := by
+    have hT_sp := sum_sdiff_add_sum_inter_int T B_lo
+    have hS_sp := sum_sdiff_add_sum_inter_int S B_lo
+    have hrew : ∑ a ∈ T ∩ B_lo, a - ∑ b ∈ S ∩ B_lo, b =
+        ∑ b ∈ S \ B_lo, b - ∑ a ∈ T \ B_lo, a := by linarith
+    rw [hrew]
+    exact dvd_sub
+      (Finset.dvd_sum fun b hb ↦ hdvd_not_lo b (hS (Finset.mem_sdiff.mp hb).1) (Finset.mem_sdiff.mp hb).2)
+      (Finset.dvd_sum fun a ha ↦ hdvd_not_lo a (hT (Finset.mem_sdiff.mp ha).1) (Finset.mem_sdiff.mp ha).2)
+  have hlo_bound : ∀ U : Finset ℤ, 0 ≤ ∑ a ∈ U ∩ B_lo, a ∧ ∑ a ∈ U ∩ B_lo, a ≤ (2 : ℤ) ^ k - 1 := by
+    intro U
+    constructor
+    · refine Finset.sum_nonneg fun a ha ↦ ?_
+      rcases Finset.mem_image.mp (Finset.mem_inter.mp ha).2 with ⟨i, _, rfl⟩
+      positivity
+    · calc
+        ∑ a ∈ U ∩ B_lo, a ≤ ∑ a ∈ B_lo, a :=
+          Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right fun a ha _ ↦ by
+            rcases Finset.mem_image.mp ha with ⟨i, _, rfl⟩; positivity
+        _ = ∑ i ∈ Finset.range (min k (m + 1)), (2 : ℤ) ^ i :=
+              Finset.sum_image (fun _ _ _ _ h ↦ hpow_inj h)
+        _ ≤ ∑ i ∈ Finset.range k, (2 : ℤ) ^ i :=
+              Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.min_le_left _ _))
+                fun _ _ _ ↦ by positivity
+        _ = (2 : ℤ) ^ k - 1 := sum_pow_two_lt k
+  have hlo_sum_eq : ∑ a ∈ T ∩ B_lo, a = ∑ b ∈ S ∩ B_lo, b := by
+    have h1 := hlo_bound T
+    have h2 := hlo_bound S
+    by_contra hne
+    rcases hlo_mod with ⟨c, hc⟩
+    have hc_ne : c ≠ 0 := fun hc0 ↦ hne (sub_eq_zero.mp (by simp [hc, hc0]))
+    have hc1 : 1 ≤ |c| := Int.one_le_abs hc_ne
+    have hge : (2 : ℤ) ^ k ≤ |∑ a ∈ T ∩ B_lo, a - ∑ b ∈ S ∩ B_lo, b| := by
+      rw [hc, abs_mul, abs_of_pos (by positivity : (0 : ℤ) < (2 : ℤ) ^ k)]
+      nlinarith
+    have hlt : |∑ a ∈ T ∩ B_lo, a - ∑ b ∈ S ∩ B_lo, b| ≤ (2 : ℤ) ^ k - 1 := by
+      rw [abs_le]; constructor <;> linarith
+    linarith
+  have hlo_eq : T ∩ B_lo = S ∩ B_lo := by
+    set IT := (Finset.range (min k (m + 1))).filter (fun i ↦ (2 : ℤ) ^ i ∈ T)
+    set IS := (Finset.range (min k (m + 1))).filter (fun i ↦ (2 : ℤ) ^ i ∈ S)
+    have hIT_img : IT.image (fun i ↦ (2 : ℤ) ^ i) = T ∩ B_lo := by
+      ext z; simp only [IT, B_lo, Finset.mem_image, Finset.mem_filter, Finset.mem_inter]
+      constructor
+      · rintro ⟨i, ⟨hi, hzT⟩, rfl⟩; exact ⟨hzT, i, hi, rfl⟩
+      · rintro ⟨hzT, i, hi, rfl⟩; exact ⟨i, ⟨hi, hzT⟩, rfl⟩
+    have hIS_img : IS.image (fun i ↦ (2 : ℤ) ^ i) = S ∩ B_lo := by
+      ext z; simp only [IS, B_lo, Finset.mem_image, Finset.mem_filter, Finset.mem_inter]
+      constructor
+      · rintro ⟨i, ⟨hi, hzS⟩, rfl⟩; exact ⟨hzS, i, hi, rfl⟩
+      · rintro ⟨hzS, i, hi, rfl⟩; exact ⟨i, ⟨hi, hzS⟩, rfl⟩
+    rw [← hIT_img, ← hIS_img, Finset.sum_image (fun _ _ _ _ h ↦ hpow_inj h),
+      Finset.sum_image (fun _ _ _ _ h ↦ hpow_inj h)] at hlo_sum_eq
+    rw [← hIT_img, ← hIS_img, pow_two_sum_eq_imp_eq hlo_sum_eq]
+  have hrem_sum : ∑ a ∈ T \ B_lo, a = ∑ b ∈ S \ B_lo, b := by
+    have h1 := sum_sdiff_add_sum_inter_int T B_lo
+    have h2 := sum_sdiff_add_sum_inter_int S B_lo
+    rw [hlo_eq] at h1
+    linarith
+  have hdvd_hi : ∀ U ⊆ insert x ((binaryD m).erase ((2 : ℤ) ^ k)),
+      (2 : ℤ) ^ (k + 1) ∣ ∑ a ∈ (U \ B_lo).erase x, a := by
+    intro U hU
+    refine Finset.dvd_sum fun a ha ↦ ?_
+    have hax : a ≠ x := Finset.ne_of_mem_erase ha
+    have ha_sdiff := Finset.mem_sdiff.mp (Finset.mem_of_mem_erase ha)
+    rcases hB_decomp a (hU ha_sdiff.1) with hlo | rfl | hhi
+    · exact absurd hlo ha_sdiff.2
+    · exact absurd rfl hax
+    · rcases Finset.mem_image.mp hhi with ⟨i, hi, rfl⟩
+      rw [Finset.mem_Icc] at hi
+      exact pow_dvd_pow (2 : ℤ) hi.1
+  have hx_iff : x ∈ T \ B_lo ↔ x ∈ S \ B_lo := by
+    have hT_hi := hdvd_hi T hT
+    have hS_hi := hdvd_hi S hS
+    constructor
+    · intro hxT
+      by_contra hxS
+      have h1 := Finset.add_sum_erase (T \ B_lo) (fun a ↦ a) hxT
+      rw [Finset.erase_eq_of_notMem hxS] at hS_hi
+      have hx_eq : x = ∑ b ∈ S \ B_lo, b - ∑ a ∈ (T \ B_lo).erase x, a := by linarith
+      rw [hx_eq] at hndvd
+      exact hndvd (dvd_sub hS_hi hT_hi)
+    · intro hxS
+      by_contra hxT
+      have h1 := Finset.add_sum_erase (S \ B_lo) (fun a ↦ a) hxS
+      rw [Finset.erase_eq_of_notMem hxT] at hT_hi
+      have hx_eq : x = ∑ a ∈ T \ B_lo, a - ∑ b ∈ (S \ B_lo).erase x, b := by linarith
+      rw [hx_eq] at hndvd
+      exact hndvd (dvd_sub hT_hi hS_hi)
+  have hhi_sum_eq : ∑ a ∈ (T \ B_lo).erase x, a = ∑ b ∈ (S \ B_lo).erase x, b := by
+    by_cases hxT : x ∈ T \ B_lo
+    · have hxS := hx_iff.mp hxT
+      have h1 := Finset.add_sum_erase (T \ B_lo) (fun a ↦ a) hxT
+      have h2 := Finset.add_sum_erase (S \ B_lo) (fun a ↦ a) hxS
+      linarith
+    · have hxS : x ∉ S \ B_lo := fun h ↦ hxT (hx_iff.mpr h)
+      rw [Finset.erase_eq_of_notMem hxT, Finset.erase_eq_of_notMem hxS]
+      exact hrem_sum
+  have hhi_eq : (T \ B_lo).erase x = (S \ B_lo).erase x := by
+    have hsub_hi : ∀ U ⊆ insert x ((binaryD m).erase ((2 : ℤ) ^ k)), (U \ B_lo).erase x ⊆ B_hi := by
+      intro U hU a ha
+      have hax : a ≠ x := Finset.ne_of_mem_erase ha
+      have ha_sd := Finset.mem_sdiff.mp (Finset.mem_of_mem_erase ha)
+      rcases hB_decomp a (hU ha_sd.1) with hlo | rfl | hhi
+      · exact absurd hlo ha_sd.2
+      · exact absurd rfl hax
+      · exact hhi
+    set IT := (Finset.Icc (k + 1) m).filter (fun i ↦ (2 : ℤ) ^ i ∈ (T \ B_lo).erase x)
+    set IS := (Finset.Icc (k + 1) m).filter (fun i ↦ (2 : ℤ) ^ i ∈ (S \ B_lo).erase x)
+    have hIT_img : IT.image (fun i ↦ (2 : ℤ) ^ i) = (T \ B_lo).erase x := by
+      ext z; simp only [IT, Finset.mem_image, Finset.mem_filter]
+      constructor
+      · rintro ⟨i, ⟨_, hz⟩, rfl⟩; exact hz
+      · intro hz
+        rcases Finset.mem_image.mp (hsub_hi T hT hz) with ⟨i, hi, rfl⟩
+        exact ⟨i, ⟨hi, hz⟩, rfl⟩
+    have hIS_img : IS.image (fun i ↦ (2 : ℤ) ^ i) = (S \ B_lo).erase x := by
+      ext z; simp only [IS, Finset.mem_image, Finset.mem_filter]
+      constructor
+      · rintro ⟨i, ⟨_, hz⟩, rfl⟩; exact hz
+      · intro hz
+        rcases Finset.mem_image.mp (hsub_hi S hS hz) with ⟨i, hi, rfl⟩
+        exact ⟨i, ⟨hi, hz⟩, rfl⟩
+    rw [← hIT_img, ← hIS_img, Finset.sum_image (fun _ _ _ _ h ↦ hpow_inj h),
+      Finset.sum_image (fun _ _ _ _ h ↦ hpow_inj h)] at hhi_sum_eq
+    rw [← hIT_img, ← hIS_img, pow_two_sum_eq_imp_eq hhi_sum_eq]
+  have hrem_card : #(T \ B_lo) = #(S \ B_lo) := by
+    by_cases hxT : x ∈ T \ B_lo
+    · have hxS := hx_iff.mp hxT
+      have h1 := Finset.card_erase_add_one hxT
+      have h2 := Finset.card_erase_add_one hxS
+      rw [hhi_eq] at h1
+      omega
+    · have hxS : x ∉ S \ B_lo := fun h ↦ hxT (hx_iff.mpr h)
+      rw [Finset.erase_eq_of_notMem hxT, Finset.erase_eq_of_notMem hxS] at hhi_eq
+      rw [hhi_eq]
+  have h1 := Finset.card_sdiff_add_card_inter T B_lo
+  have h2 := Finset.card_sdiff_add_card_inter S B_lo
+  rw [hlo_eq, hrem_card] at h1
+  omega
+
+/-- **Binary Core Empty High-Hitting Theorem (`H₂ ≡ 0`)**:
+For every `m : ℕ` and every positive integer `x : ℤ`, `hittingNumber (binaryD m) x ≤ 1`.
+In particular, no positive integer has hitting number `≥ 2` against `D = {1, 2, 4, ..., 2^m}`. -/
+theorem binaryCore_hittingNumber_le_one (m : ℕ) (x : ℤ) (hx : 0 < x) :
+    hittingNumber (binaryD m) x ≤ 1 := by
+  classical
+  set k : ℕ := x.natAbs.factorization 2
+  have h2p : Nat.Prime 2 := Nat.prime_two
+  have hx_ne : x.natAbs ≠ 0 := by omega
+  have hdvd_nat : 2 ^ k ∣ x.natAbs := Nat.ordProj_dvd x.natAbs 2
+  have hndvd_nat : ¬ (2 ^ (k + 1) ∣ x.natAbs) := by
+    intro h
+    have hle := (h2p.pow_dvd_iff_le_factorization hx_ne).mp h
+    omega
+  have hdvd : (2 : ℤ) ^ k ∣ x := by
+    have h1 : ((2 ^ k : ℕ) : ℤ) ∣ (x.natAbs : ℤ) := by exact_mod_cast hdvd_nat
+    rwa [Int.natAbs_of_nonneg (le_of_lt hx), Nat.cast_pow, Nat.cast_ofNat] at h1
+  have hndvd : ¬ ((2 : ℤ) ^ (k + 1) ∣ x) := by
+    intro h
+    have h1 : ((2 ^ (k + 1) : ℕ) : ℤ) ∣ (x.natAbs : ℤ) := by
+      rwa [Int.natAbs_of_nonneg (le_of_lt hx), Nat.cast_pow, Nat.cast_ofNat]
+    exact hndvd_nat (by exact_mod_cast h1)
+  have hadm := isAdmissible_insert_binaryD_erase (m := m) hx hdvd hndvd
+  by_cases hk : (2 : ℤ) ^ k ∈ binaryD m
+  · have hmem : 1 ∈ { t : ℕ | ∃ R ⊆ binaryD m, #R = t ∧ IsAdmissible (insert x (binaryD m \ R)) } := by
+      refine ⟨{(2 : ℤ) ^ k}, Finset.singleton_subset_iff.mpr hk, Finset.card_singleton _, ?_⟩
+      simpa [Finset.sdiff_singleton_eq_erase] using hadm
+    exact Nat.sInf_le hmem
+  · have hmem : 0 ∈ { t : ℕ | ∃ R ⊆ binaryD m, #R = t ∧ IsAdmissible (insert x (binaryD m \ R)) } := by
+      refine ⟨∅, Finset.empty_subset _, Finset.card_empty, ?_⟩
+      rw [Finset.erase_eq_of_notMem hk] at hadm
+      simpa using hadm
+    exact le_trans (Nat.sInf_le hmem) (by omega)
+
 end Erdos789
