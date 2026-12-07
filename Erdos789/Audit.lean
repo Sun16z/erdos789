@@ -4,6 +4,7 @@ public import Erdos789.UpperBound
 public import Erdos789.KorskyLowerBound
 public import Erdos789.ExchangeBarriers
 public import Erdos789.TorusArc
+public import Erdos789.ChannelBarriers
 
 #print axioms Erdos789.card_sq_le_six_mul_of_subset_Icc
 #print axioms Erdos789.subsetSumThreshold_sq_le
@@ -20,3 +21,7 @@ public import Erdos789.TorusArc
 #print axioms Erdos789.card_singleExchangeSet_parityD
 #print axioms Erdos789.torus_arc_beta_isAdmissible
 #print axioms Erdos789.torus_arc_isAdmissible
+#print axioms Erdos789.commonStep_polyWidth_card_le
+#print axioms Erdos789.card_singleExchangeSet_geomCore_le
+#print axioms Erdos789.binaryCore_prefix_admissible_bound
+#print axioms Erdos789.binaryCore_prefix_clog_bound
