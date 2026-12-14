@@ -1,5 +1,7 @@
 # Erdős Problem #789 (Lean 4 Formalization & Lower-Bound Research)
 
+**TL;DR:** 15 audited Lean 4 declarations formalizing Erdős Problem #789 bounds — 0 `sorry`, 0 `admit`, 0 `native_decide`, depending only on `[propext, Classical.choice, Quot.sound]`.
+
 Standalone Lean 4 (`v4.37.0-rc1`) formalization and red-team experimental workspace for [Erdős Problem #789](https://www.erdosproblems.com/789) (`FormalConjectures/ErdosProblems/789.lean`).
 
 ## Formalized Theorems (15 Audited Declarations; 0 `sorry`, 0 `admit`, 0 `native_decide`)
@@ -44,3 +46,11 @@ lake env lean Erdos789/Audit.lean
 
 - `RESEARCH_NOTES.md`: consolidated mathematical roadmap, barrier proofs, and eliminated dead ends.
 - `scripts/`: exact-integer and numerical red-team suite covering Straus verification, Korsky inequality audits, Siegel decoy-coordinate counterexamples, parity $|X_u| = \Omega(d^2)$ and interval $\mathcal{T} = \Omega(d^3)$ benchmarks, continuous torus arc annealing (`redteam_torus_T1.py`, `test_hybrid_continuum_Tbeta.py`), and the T2 compressed-image arithmetic wall (`test_T2_on_korsky_compressed.py`).
+
+## How to cite
+
+Chi Hsien Hsieh. *Erdős Problem #789 (Lean 4 Formalization & Lower-Bound Research)*. GitHub repository: https://github.com/Sun16z/erdos789
+
+## License
+
+See `LICENSE` in this repository.
